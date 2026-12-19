@@ -17,6 +17,15 @@ A tool to monitor JunoCash nodes. Supports both CLI mode for quick checks and a 
 go build -o nodestatus .
 ```
 
+Or with make:
+
+```bash
+make            # ./nodestatus for this machine
+make linux      # static dist/juno-node-status-linux-amd64
+make clean      # remove the binaries
+make distclean  # also remove the downloaded geo data files in data/ (alias: disclean)
+```
+
 No cgo is needed (SQLite is the pure-Go `modernc.org/sqlite`), so cross-compiling is plain Go:
 
 ```bash
