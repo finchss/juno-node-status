@@ -36,7 +36,7 @@ By default it:
 - creates `/var/lib/juno-node-status` (working directory, SQLite database) and `/var/lib/juno-node-status/data` (geo data), owned by `jns:jns`
 - copies the binary to `/usr/local/bin/juno-node-status`
 - downloads the initial geo databases into the data directory
-- writes `/etc/systemd/system/jns.service` (runs as `jns:jns`, listens on `127.0.0.1:8082`, with systemd sandboxing), then enables and starts it
+- writes `/etc/systemd/system/jns.service` (runs as `jns:jns`, listens on `127.0.0.1:8082`, with systemd sandboxing; before each start it runs `chown -R jns:jns /var/lib/juno-node-status` as root), then enables and starts it
 
 Running it again is safe: an existing user and group are kept, geo files less than 2 days old are kept, and the service is restarted with the new binary.
 

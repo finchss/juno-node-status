@@ -162,8 +162,11 @@ func systemdUnit(c installConfig) string {
 		"-geo-update-interval", c.GeoEvery.String(),
 	}
 	readWrite := c.WorkDir
+	// Fix ownership before each start ("+" runs it as root, outside the sandbox).
+	preStart := fmt.Sprintf("ExecStartPre=+/bin/chown -R %s:%s %s", c.User, c.Group, c.WorkDir)
 	if dbDir := filepath.Dir(c.DBPath); !strings.HasPrefix(dbDir+"/", c.WorkDir+"/") {
 		readWrite += " " + dbDir
+		preStart += fmt.Sprintf("\nExecStartPre=+/bin/chown %s:%s %s", c.User, c.Group, dbDir)
 	}
 	return fmt.Sprintf(`[Unit]
 Description=Juno node status monitor
@@ -175,6 +178,7 @@ Type=simple
 User=%s
 Group=%s
 WorkingDirectory=%s
+%s
 ExecStart=%s
 Restart=on-failure
 RestartSec=5
@@ -189,7 +193,7 @@ ReadWritePaths=%s
 
 [Install]
 WantedBy=multi-user.target
-`, c.User, c.Group, c.WorkDir, strings.Join(args, " "), readWrite)
+`, c.User, c.Group, c.WorkDir, preStart, strings.Join(args, " "), readWrite)
 }
 
 // installer performs (or, in dry-run mode, prints) each install step.
