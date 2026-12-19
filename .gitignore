@@ -1,0 +1,13 @@
+/data
+/nodestatus
+/seeds
+/ok.txt
+/nodes.txt
+/nodestatus.db
+/nodestatus.db-shm
+/nodestatus.db-wal
+/nodes.db
+/nodes.db-shm
+/nodes.db-wal
+/nodeinfo
+/dist
