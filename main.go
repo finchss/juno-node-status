@@ -33,8 +33,10 @@ func main() {
 		geoEvery  time.Duration
 
 		// Install flags
-		install bool
-		inst    installConfig
+		install   bool
+		uninstall bool
+		purge     bool
+		inst      installConfig
 
 		// CLI mode flags
 		nodes    string
@@ -67,7 +69,9 @@ func main() {
 	flag.StringVar(&inst.WorkDir, "workdir", defaultInstallWorkDir, "Working directory for the database and geo data (used with -install)")
 	flag.StringVar(&inst.BinPath, "bin", defaultInstallBin, "Where to install the binary (used with -install)")
 	flag.BoolVar(&inst.NoStart, "no-start", false, "Enable the service but do not start it (used with -install)")
-	flag.BoolVar(&inst.DryRun, "dry-run", false, "Print what -install would do without changing anything")
+	flag.BoolVar(&inst.DryRun, "dry-run", false, "Print what -install/-uninstall would do without changing anything")
+	flag.BoolVar(&uninstall, "uninstall", false, "Stop and remove the systemd service and binary (keeps data and user unless -purge)")
+	flag.BoolVar(&purge, "purge", false, "With -uninstall, also delete the working directory (database, geo data) and the user and group")
 
 	// CLI mode flags
 	flag.StringVar(&nodes, "nodes", "", "Comma-separated list of node addresses (IPv4 or IPv6)")
@@ -88,7 +92,8 @@ func main() {
 		fmt.Fprintf(os.Stderr, "  %s -update-geo [-geo-dir data] [-geo-format zst|csv] [-force]\n\n", os.Args[0])
 		fmt.Fprintf(os.Stderr, "Install (Debian/systemd, as root):\n")
 		fmt.Fprintf(os.Stderr, "  %s -install [-user jns] [-group jns] [-service jns] [-listen %s]\n", os.Args[0], defaultInstallListen)
-		fmt.Fprintf(os.Stderr, "      [-workdir %s] [-bin %s] [-no-start] [-dry-run]\n\n", defaultInstallWorkDir, defaultInstallBin)
+		fmt.Fprintf(os.Stderr, "      [-workdir %s] [-bin %s] [-no-start] [-dry-run]\n", defaultInstallWorkDir, defaultInstallBin)
+		fmt.Fprintf(os.Stderr, "  %s -uninstall [-purge] [-service jns] [-bin ...] [-workdir ...] [-user jns] [-group jns] [-dry-run]\n\n", os.Args[0])
 		fmt.Fprintf(os.Stderr, "Options:\n")
 		flag.PrintDefaults()
 		fmt.Fprintf(os.Stderr, "\nExamples:\n")
@@ -99,6 +104,16 @@ func main() {
 	}
 
 	flag.Parse()
+
+	if install && uninstall {
+		log.Fatalf("-install and -uninstall cannot be used together")
+	}
+	if uninstall {
+		if err := runUninstall(inst, purge); err != nil {
+			log.Fatalf("Uninstall failed: %v", err)
+		}
+		return
+	}
 
 	if install {
 		set := map[string]bool{}

@@ -63,6 +63,16 @@ journalctl -u jns -f
 
 Copy the Linux build (see Building) to the server and run `-install` from it.
 
+### Uninstalling
+
+```bash
+sudo ./nodestatus -uninstall          # stop + disable the service, remove the unit file and binary
+sudo ./nodestatus -uninstall -purge   # also delete /var/lib/juno-node-status and the jns user and group
+./nodestatus -uninstall -purge -dry-run
+```
+
+By default the database, geo data and the `jns` user are kept, so a later `-install` picks up where it left off. `-uninstall` takes the same `-service`, `-bin`, `-workdir`, `-user` and `-group` options as `-install`; pass the same values you installed with. `-purge` refuses to delete system directories or short paths such as `/var/lib`.
+
 ## Web Server Mode
 
 Start the web server for persistent monitoring:
